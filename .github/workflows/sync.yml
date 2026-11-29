@@ -1,0 +1,30 @@
+name: SFMC to Meta Custom Audience Sync
+
+on:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install ssh2-sftp-client csv-parser axios
+
+      - name: Run Meta Sync Script
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          META_AUDIENCE_ID: ${{ secrets.META_AUDIENCE_ID }}
+          BATCH_DELAY_MS: '8000'
+        run: node sync-meta.js
